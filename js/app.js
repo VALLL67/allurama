@@ -331,11 +331,18 @@ async function openDetail(id, fromKeyboard = false) {
     const pts = [];
     const step = Math.max(1, Math.floor(ll.data.length / 1500));
     for (let i = 0; i < ll.data.length; i += step) if (ll.data[i] != null && ll.data2[i] != null) pts.push([ll.data[i], ll.data2[i]]);
-    map = window.L.map('d-map', { zoomControl: true, attributionControl: true });
+    // Sur téléphone/tablette : carte figée (pas de déplacement ni de zoom), pour pouvoir
+    // faire défiler la page et glisser pour fermer par-dessus sans la bouger.
+    const locked = matchMedia('(pointer: coarse)').matches;
+    $('d-map').classList.toggle('locked', locked);
+    map = window.L.map('d-map', locked ? {
+      zoomControl: false, attributionControl: true, dragging: false, touchZoom: false,
+      scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false,
+    } : { zoomControl: true, attributionControl: true });
     window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
-    const line = window.L.polyline(pts, { color: '#c6ff3d', weight: 4 }).addTo(map);
+    const line = window.L.polyline(pts, { color: '#c6ff3d', weight: 4, interactive: !locked }).addTo(map);
     map.fitBounds(line.getBounds(), { padding: [20, 20] });
   }
 
@@ -409,7 +416,7 @@ function resetSwipe() {
 }
 panel.addEventListener('touchstart', e => {
   // Pas de geste sur la carte ni sur les zones qui défilent de côté
-  sw.on = e.touches.length === 1 && !e.target.closest('.d-map, .scroll');
+  sw.on = e.touches.length === 1 && !e.target.closest('.d-map:not(.locked), .scroll');
   sw.drag = false; sw.dx = 0;
   if (sw.on) { sw.x = e.touches[0].clientX; sw.y = e.touches[0].clientY; }
 }, { passive: true });
