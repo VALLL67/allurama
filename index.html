@@ -20,13 +20,18 @@
 <!-- Écran de connexion -->
 <section id="login" class="login" hidden>
   <div class="login-art" aria-hidden="true">
-    <div class="aurora"><i></i><i></i><i></i></div>
     <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
+      <!-- Lignes de la piste : elles se dessinent au chargement -->
       <g fill="none" stroke="currentColor" stroke-width="2">
-        <ellipse cx="300" cy="300" rx="280" ry="170"/>
-        <ellipse cx="300" cy="300" rx="250" ry="140"/>
-        <ellipse cx="300" cy="300" rx="220" ry="110"/>
-        <ellipse cx="300" cy="300" rx="190" ry="80"/>
+        <ellipse class="lane" pathLength="1" cx="300" cy="300" rx="280" ry="170"/>
+        <ellipse class="lane" pathLength="1" cx="300" cy="300" rx="250" ry="140"/>
+        <ellipse class="lane" pathLength="1" cx="300" cy="300" rx="220" ry="110"/>
+        <ellipse class="lane" pathLength="1" cx="300" cy="300" rx="190" ry="80"/>
+      </g>
+      <!-- Deux coureurs qui tournent dans les couloirs -->
+      <g fill="none" stroke-width="9" stroke-linecap="round">
+        <ellipse class="runner r1" pathLength="1" cx="300" cy="300" rx="265" ry="155"/>
+        <ellipse class="runner r2" pathLength="1" cx="300" cy="300" rx="235" ry="125"/>
       </g>
     </svg>
   </div>

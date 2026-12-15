@@ -37,15 +37,17 @@ input:focus{border-color:var(--acid);outline:none}
 .login{position:fixed;inset:0;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}
 .login-art{background:var(--acid);color:#0b0d0c;overflow:hidden;position:relative}
 .login-art svg{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.9;z-index:1}
-/* Fond aurora : trois halos flous qui dérivent lentement derrière la piste */
-.aurora{position:absolute;inset:-25%;filter:blur(70px)}
-.aurora i{position:absolute;width:62%;height:62%;border-radius:50%}
-.aurora i:nth-child(1){background:#f3ffb0;top:8%;left:2%;animation:au1 22s ease-in-out infinite alternate}
-.aurora i:nth-child(2){background:#ff6a3d;opacity:.5;bottom:4%;right:0;animation:au2 27s ease-in-out infinite alternate}
-.aurora i:nth-child(3){background:#5dff8a;opacity:.55;top:38%;left:34%;animation:au3 31s ease-in-out infinite alternate}
-@keyframes au1{to{transform:translate(28%,22%) scale(1.15)}}
-@keyframes au2{to{transform:translate(-30%,-18%) scale(.85)}}
-@keyframes au3{to{transform:translate(-22%,26%) scale(1.2)}}
+/* Piste qui se dessine : chaque ligne se trace, de l'extérieur vers l'intérieur */
+.lane{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.4s cubic-bezier(.6,0,.2,1) backwards}
+.lane:nth-child(2){animation-delay:.15s}.lane:nth-child(3){animation-delay:.3s}.lane:nth-child(4){animation-delay:.45s}
+@keyframes draw{from{stroke-dashoffset:1}}
+/* Coureurs : un trait qui fait le tour de son couloir, une fois la piste tracée */
+.runner{stroke-dasharray:.035 .965;animation:run 7s linear 1.7s infinite,show .6s ease 1.7s backwards}
+.r1{stroke:#0b0d0c}
+.r2{stroke:#ff6a3d;animation-duration:8.4s,.6s}
+@keyframes run{to{stroke-dashoffset:-1}}
+@keyframes show{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.runner{display:none}}
 .login-box{padding:clamp(24px,6vw,80px);display:flex;flex-direction:column;justify-content:safe center;max-width:620px;overflow-y:auto}
 .lead{font-size:19px;color:var(--mute);margin:14px 0 28px}
 form label{display:block;font-weight:700;margin-bottom:16px}
