@@ -63,6 +63,7 @@ async function load() {
     }
     render(profile, acts || [], well || [], curves, today);
     $('loading').hidden = true; $('main').hidden = false;
+    setupReveal();
     const sc = $('heatmap').parentElement; sc.scrollLeft = sc.scrollWidth;
   } catch (e) {
     $('loading').hidden = true;
@@ -71,6 +72,20 @@ async function load() {
   }
 }
 const setLoading = t => { $('loading-text').textContent = t; };
+
+/* ---------- apparition des sections au scroll ---------- */
+let revealObs = null;
+function setupReveal() {
+  if (revealObs || !('IntersectionObserver' in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  revealObs = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  for (const el of document.querySelectorAll('#main .hero, #main .band')) {
+    el.classList.add('reveal');
+    revealObs.observe(el);
+  }
+}
 
 /* ---------- rendu ---------- */
 function render(profile, acts, well, curves, today) {
