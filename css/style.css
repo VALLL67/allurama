@@ -133,6 +133,7 @@ label.check input{width:20px;height:20px;margin:0;accent-color:var(--acid)}
 .rec .p{font-family:var(--mono);color:var(--mute);font-size:14px;min-width:7.5em;text-align:right}
 .rec .w{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-6px}
 .rec.best .t{color:var(--acid)}
+.rec.done .t,.rec.done .d{color:var(--mute)}
 
 /* table sorties */
 table.runs{width:100%;border-collapse:collapse;font-size:15px;border-top:2px solid var(--ink)}

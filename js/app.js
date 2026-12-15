@@ -9,7 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
-const VERSION = '1.10'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
+const VERSION = '1.11'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -244,19 +244,49 @@ function renderRecords(curves) {
     return `<div class="rec${thisYear ? ' best' : ''}"><span class="d">${label}</span><span class="t">${fmtDur(a.t)}</span><span class="p">${fmtPace(a.t / d * 1000)} /km</span>${sub ? `<span class="w">${sub}</span>` : ''}</div>`;
   }).join('') + (approx ? '<p class="sub" style="margin-top:12px">Estimation à partir de tes sorties complètes (courbes d\'allure indisponibles).</p>' : '');
 
-  // Prédictions (Riegel) à partir du meilleur 10 km, sinon 5 km, sur 12 mois.
-  const ref = [10000, 5000, 21097.5].map(d => ({ d, r: year && get(year, d) })).find(x => x.r?.t);
-  if (!ref) {
+  // Prédictions (formule de Riegel) : chaque distance part de ton vrai temps (12 derniers mois)
+  // le plus proche. Une distance déjà courue n'est affichée que si la formule te donne mieux
+  // que ton record : c'est alors ton potentiel.
+  const riegel = (ref, d) => ref.r.t * Math.pow(d / ref.d, 1.06);
+  const refs = DISTS.slice(1).map(([, d]) => ({ d, r: year && get(year, d) })).filter(x => x.r?.t);
+  if (!refs.length) {
     $('pred-sub').textContent = 'Il faut au moins un 5 km couru ces 12 derniers mois pour estimer tes temps.';
     $('predictions').innerHTML = '';
     return;
   }
-  const lbl = DISTS.find(x => x[1] === ref.d)[0];
-  $('pred-sub').textContent = `Formule de Riegel, à partir de ton meilleur ${lbl} des 12 derniers mois (${fmtDur(ref.r.t)}). Plus fiable sur les distances proches.`;
-  $('predictions').innerHTML = DISTS.slice(1).map(([label, d]) => {
-    const t = ref.r.t * Math.pow(d / ref.d, 1.06);
-    return `<div class="rec"><span class="d">${label}</span><span class="t">${fmtDur(t)}</span><span class="p">${fmtPace(t / d * 1000)} /km</span></div>`;
-  }).join('');
+  const lblOf = d => DISTS.find(x => x[1] === d)[0].toLowerCase();
+  const closest = (d, pool) => pool.slice().sort((a, b) =>
+    Math.abs(Math.log(a.d / d)) - Math.abs(Math.log(b.d / d)) || b.d - a.d)[0];
+  const rows = [];
+  for (const [label, d] of DISTS.slice(1)) {
+    const own = refs.find(x => x.d === d);
+    const ref = closest(d, refs.filter(x => x.d !== d));
+    if (!own) {
+      // Distance jamais courue : vraie prédiction
+      if (ref) rows.push({ label, d, t: riegel(ref, d), sub: `d'après ton ${lblOf(ref.d)} (${fmtDur(ref.r.t)})` });
+      continue;
+    }
+    // Distance déjà courue : on compare ton record à ce que la formule prédit
+    if (!ref) {
+      rows.push({ label, d, t: own.r.t, done: true, sub: "ton record · seule distance courue, rien pour comparer" });
+      continue;
+    }
+    const t = riegel(ref, d);
+    const from = `${fmtDur(t)} d'après ton ${lblOf(ref.d)}`;
+    const sameRun = own.r.act && ref.r.act === own.r.act;
+    if (t >= own.r.t * 0.99) {
+      rows.push({ label, d, t: own.r.t, done: true, sub: t >= own.r.t
+        ? `déjà ton meilleur temps possible : la formule ne prédit que ${from}`
+        : `ton record est déjà au niveau de la formule (${from})` });
+    } else if (sameRun) {
+      // Ex. : le 5 km couru pendant ton 10 km ne prouve pas que tu peux tenir cette allure sur tout le 10 km
+      rows.push({ label, d, t: own.r.t, done: true, sub: `ton record · pas de potentiel calculé : ton meilleur ${lblOf(ref.d)} vient de cette même sortie` });
+    } else {
+      rows.push({ label, d, t, sub: `potentiel · record actuel ${fmtDur(own.r.t)} · d'après ton ${lblOf(ref.d)} (${fmtDur(ref.r.t)})` });
+    }
+  }
+  $('pred-sub').textContent = 'Formule de Riegel, à partir de ton vrai temps le plus proche sur 12 mois. En gris : les distances où ton record est déjà ton meilleur temps possible selon la formule.';
+  $('predictions').innerHTML = rows.map(x => `<div class="rec${x.done ? ' done' : ''}"><span class="d">${x.label}</span><span class="t">${fmtDur(x.t)}</span><span class="p">${fmtPace(x.t / x.d * 1000)} /km</span><span class="w">${esc(x.sub)}</span></div>`).join('');
 }
 
 /* ---------- progression ---------- */
