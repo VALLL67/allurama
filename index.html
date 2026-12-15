@@ -142,7 +142,7 @@
       </div>
     </section>
 
-    <footer class="foot"><div class="wrap">Données : Intervals.icu · Fonds de carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> · <span id="updated"></span> · <button type="button" class="linkbtn" data-legal>Mentions légales</button></div></footer>
+    <footer class="foot"><div class="wrap">Données : Intervals.icu · Carte : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span id="updated"></span> · <button type="button" class="linkbtn" data-legal>Mentions légales</button></div></footer>
   </main>
 </div>
 
@@ -159,7 +159,14 @@
       </div>
     </header>
     <div class="d-figs" id="d-figs"></div>
-    <div id="d-loading" class="sub">Chargement du détail…</div>
+    <div id="d-loading" class="sub" hidden></div>
+    <div id="d-skel" class="skel" hidden aria-label="Chargement du détail" role="status">
+      <div class="sk sk-map"></div>
+      <div class="sk sk-title"></div>
+      <div class="sk sk-chart"></div>
+      <div class="sk sk-title"></div>
+      <div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div>
+    </div>
     <div id="d-map" class="d-map" hidden></div>
     <h4 id="d-chart-title" hidden>Allure et fréquence cardiaque</h4>
     <svg id="d-chart" class="chart tall" hidden role="img" aria-label="Allure et FC au fil de la sortie"></svg>
@@ -203,7 +210,15 @@
 
       <h3>Propriété intellectuelle</h3>
       <p>L'ensemble des contenus de ce site (textes, mise en page, éléments graphiques) est la propriété de Valentin Stoll, sauf mention contraire. Toute reproduction, totale ou partielle, sans autorisation préalable est interdite.</p>
-      <p>Les noms et marques cités (Intervals.icu, Garmin, OpenStreetMap et les services mentionnés) appartiennent à leurs propriétaires respectifs et sont utilisés uniquement à titre descriptif. Les fonds de carte sont © les contributeurs OpenStreetMap, sous licence ODbL. Les polices Archivo et JetBrains Mono sont hébergées sur ce site et distribuées sous licence SIL Open Font License. La carte utilise la bibliothèque Leaflet (© Volodymyr Agafonkin et contributeurs), hébergée sur ce site sous licence BSD 2-Clause.</p>
+      <p>Les noms et marques cités (Intervals.icu, Garmin, OpenStreetMap…) appartiennent à leurs propriétaires respectifs et sont utilisés uniquement à titre descriptif.</p>
+
+      <h3>Crédits</h3>
+      <dl>
+        <dt>Données</dt><dd>Intervals.icu</dd>
+        <dt>Fond de carte</dt><dd>© les contributeurs d'OpenStreetMap — licence ODbL</dd>
+        <dt>Carte</dt><dd>Leaflet © Volodymyr Agafonkin — licence BSD 2-Clause</dd>
+        <dt>Polices</dt><dd>Archivo et JetBrains Mono — licence SIL Open Font License</dd>
+      </dl>
 
       <h3>Données personnelles</h3>
       <p>Ce site ne comporte ni compte utilisateur hébergé par l'éditeur, ni outil de mesure d'audience. Aucune donnée personnelle n'est collectée par l'éditeur.</p>

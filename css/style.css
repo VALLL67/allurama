@@ -183,6 +183,14 @@ svg .grid{stroke:var(--line);stroke-width:1}
 .d-figs b{font-family:var(--mono);font-size:clamp(22px,3.4vw,30px);font-weight:800}
 @media(max-width:560px){.d-figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .d-map{height:320px;background:var(--panel);border:1px solid var(--line);isolation:isolate;margin-top:18px}
+/* Emplacements grisés pendant le chargement du détail */
+.skel{display:grid;gap:12px;margin-top:18px}
+.sk{background:linear-gradient(90deg,var(--panel) 0%,#1b221e 50%,var(--panel) 100%);background-size:200% 100%;animation:shimmer 1.3s ease-in-out infinite}
+.sk-map{height:320px;border:1px solid var(--line)}
+.sk-title{height:18px;width:40%;margin-top:14px}
+.sk-chart{height:220px}
+.sk-row{height:16px}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
 /* Carte figée sur mobile : le doigt fait défiler la page au lieu de déplacer la carte */
 .d-map.locked,.d-map.locked *{touch-action:pan-y!important;cursor:default}
 .splits{display:grid;gap:4px}

@@ -9,7 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
-const VERSION = '1.7'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
+const VERSION = '1.8'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -58,6 +58,7 @@ async function start(creds, { demo = false } = {}) {
 }
 
 async function load() {
+  detailCache.clear();
   $('loading').hidden = false; $('main').hidden = true; $('app-error').hidden = true;
   const today = startOfDay(new Date()), newest = ymd(today);
   try {
@@ -292,15 +293,34 @@ function renderMoreRuns() {
 
 /* ---------- détail ---------- */
 let map = null;
+let openId = null; // sortie affichée : évite qu'une réponse tardive s'affiche sur une autre sortie
+
+// Mémoire des sorties déjà ouvertes : rouvrir une sortie est instantané.
+const detailCache = new Map();
+function fetchDetail(id) {
+  if (!detailCache.has(id)) {
+    const entry = {
+      full: Promise.resolve(source.activity(id)).catch(() => null),
+      streams: Promise.resolve(source.streams(id)).catch(() => null),
+    };
+    // Une sortie qui n'a rien renvoyé (réseau coupé…) sera retentée à la prochaine ouverture.
+    Promise.all([entry.full, entry.streams]).then(([f, s]) => { if (!f && !s) detailCache.delete(id); });
+    detailCache.set(id, entry);
+    if (detailCache.size > 40) detailCache.delete(detailCache.keys().next().value);
+  }
+  return detailCache.get(id);
+}
 
 async function openDetail(id, fromKeyboard = false) {
   const r = runs.find(x => String(x.id) === String(id));
   if (!r) return;
+  const key = String(r.id);
+  openId = key;
   resetSwipe();
   $('detail').hidden = false; document.body.style.overflow = 'hidden';
   $('detail').querySelector('.detail-panel').scrollTop = 0;
   // Une entrée d'historique : le bouton/geste « retour » du téléphone ferme le détail au lieu de quitter le site.
-  if (!history.state?.detail) history.pushState({ detail: String(r.id) }, '');
+  if (!history.state?.detail) history.pushState({ detail: key }, '');
   $('d-date').textContent = longDate(r.date) + ' · ' + r.date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   $('d-title').textContent = r.name || 'Course';
   const figs = [
@@ -311,16 +331,38 @@ async function openDetail(id, fromKeyboard = false) {
   $('d-figs').innerHTML = figs.map(([l, v]) => `<div><span class="lbl">${l}</span><b>${esc(v)}</b></div>`).join('');
   for (const k of ['d-map', 'd-chart', 'd-chart-title', 'd-splits-title', 'd-zones-title']) show(k, false);
   $('d-splits').innerHTML = ''; $('d-zones').innerHTML = '';
-  $('d-loading').hidden = false; $('d-loading').textContent = 'Chargement du détail…';
+  if (map) { map.remove(); map = null; }
+  $('d-loading').hidden = true;
   $('d-link').hidden = isDemo; $('d-link').href = `https://intervals.icu/activities/${encodeURIComponent(r.id)}`;
   if (fromKeyboard) $('d-close').focus(); // au clavier seulement (évite le cadre vert au toucher)
 
-  const [full, streams] = await Promise.all([
-    Promise.resolve(source.activity(r.id)).catch(() => null),
-    Promise.resolve(source.streams(r.id)).catch(() => null),
-  ]);
-  if ($('detail').hidden) return;
-  $('d-loading').hidden = true;
+  // Zones : affichées tout de suite si la liste les contient déjà, complétées par le détail ensuite.
+  renderZones(r.icu_hr_zone_times, r.icu_hr_zones);
+
+  const req = fetchDetail(key);
+  let gotStreams = false;
+  const skelTimer = setTimeout(() => { if (openId === key && !gotStreams) show('d-skel'); }, 120);
+
+  // Chaque partie s'affiche dès que ses données arrivent, sans attendre les autres.
+  const pStreams = req.streams.then(streams => {
+    gotStreams = true;
+    if (openId !== key || $('detail').hidden) return streams;
+    clearTimeout(skelTimer); show('d-skel', false);
+    renderStreams(streams);
+    return streams;
+  });
+  const pFull = req.full.then(full => {
+    if (openId !== key || $('detail').hidden || !full) return full;
+    if (full.icu_hr_zone_times) renderZones(full.icu_hr_zone_times, full.icu_hr_zones || r.icu_hr_zones);
+    return full;
+  });
+  const [full, streams] = await Promise.all([pFull, pStreams]);
+  if (openId === key && !$('detail').hidden && !streams && !full) {
+    $('d-loading').hidden = false; $('d-loading').textContent = 'Détail indisponible pour cette sortie.';
+  }
+}
+
+function renderStreams(streams) {
   const st = {};
   for (const s of streams || []) st[s.type] = s;
 
@@ -377,21 +419,19 @@ async function openDetail(id, fromKeyboard = false) {
       $('d-splits').innerHTML = splits.map(s => `<div class="split${s.s > med * 1.05 ? ' slow' : ''}"><span>${esc(s.k)}</span><span class="b"><i style="width:${Math.min(100, Math.max(8, Math.pow(fast / s.s, 3) * 100)).toFixed(1)}%"></i></span><span>${fmtPace(s.s)}${s.full ? '' : ' /km'}</span></div>`).join('');
     }
   }
+}
 
-  // Zones cardio
-  const zt = (full && full.icu_hr_zone_times) || r.icu_hr_zone_times;
-  const zb = (full && full.icu_hr_zones) || r.icu_hr_zones;
-  if (Array.isArray(zt) && zt.some(Boolean)) {
-    const tot = zt.reduce((a, b) => a + (b || 0), 0);
-    const colors = ['#5b6b62', '#8fb33a', '#c6ff3d', '#ffd23d', '#ff9a3d', '#ff6a3d', '#ff3d3d'];
-    $('d-zones-title').hidden = false;
-    $('d-zones').innerHTML = zt.map((t, i) => {
-      const lo = i && zb ? zb[i - 1] + 1 : null, hi = zb?.[i];
-      const rng = zb ? (i === 0 ? `<${hi + 1}` : i === zt.length - 1 || !hi ? `>${lo - 1}` : `${lo}-${hi}`) : '';
-      return `<div class="zone"><span>Z${i + 1} <small style="color:var(--mute)">${esc(rng)}</small></span><span class="b"><i style="width:${(t / tot * 100).toFixed(1)}%;background:${colors[i] || '#ff3d3d'}"></i></span><span>${fmtDur(t)}</span></div>`;
-    }).join('');
-  }
-  if (!streams && !full) $('d-loading').hidden = false, $('d-loading').textContent = 'Détail indisponible pour cette sortie.';
+// Zones cardio
+function renderZones(zt, zb) {
+  if (!Array.isArray(zt) || !zt.some(Boolean)) return;
+  const tot = zt.reduce((a, b) => a + (b || 0), 0);
+  const colors = ['#5b6b62', '#8fb33a', '#c6ff3d', '#ffd23d', '#ff9a3d', '#ff6a3d', '#ff3d3d'];
+  $('d-zones-title').hidden = false;
+  $('d-zones').innerHTML = zt.map((t, i) => {
+    const lo = i && zb ? zb[i - 1] + 1 : null, hi = zb?.[i];
+    const rng = zb ? (i === 0 ? `<${hi + 1}` : i === zt.length - 1 || !hi ? `>${lo - 1}` : `${lo}-${hi}`) : '';
+    return `<div class="zone"><span>Z${i + 1} <small style="color:var(--mute)">${esc(rng)}</small></span><span class="b"><i style="width:${(t / tot * 100).toFixed(1)}%;background:${colors[i] || '#ff3d3d'}"></i></span><span>${fmtDur(t)}</span></div>`;
+  }).join('');
 }
 
 // Fermer = revenir en arrière dans l'historique ; c'est l'événement popstate qui cache le panneau.
