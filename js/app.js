@@ -50,7 +50,9 @@ async function start(creds, { demo = false } = {}) {
   source = demo ? makeDemo() : new IntervalsClient(creds.athlete, creds.key);
   $('login').hidden = true; $('app').hidden = false;
   $('demo-flag').hidden = !demo;
-  $('logout-btn').textContent = demo ? 'Quitter la démo' : 'Déconnexion';
+  const outLabel = demo ? 'Quitter la démo' : 'Déconnexion';
+  $('logout-txt').textContent = outLabel;
+  $('logout-btn').title = outLabel; $('logout-btn').setAttribute('aria-label', outLabel);
   await load();
 }
 
@@ -137,7 +139,7 @@ function renderHero(well, today) {
     : tsb >= -30 ? ['Tu <em>encaisses</em>', 'la fatigue est là, la forme se construit.']
     : ['Fatigue <em>très élevée</em>', 'pense à récupérer avant la prochaine grosse séance.'];
   const trend = Math.abs(ramp) < 1 ? 'Forme stable sur 4 semaines.'
-    : `Forme ${ramp > 0 ? 'en hausse' : 'en baisse'} de ${Math.abs(Math.round(ramp))} points sur 4 semaines.`;
+    : `Forme ${ramp > 0 ? 'en hausse' : 'en baisse'} de ${Math.abs(Math.round(ramp))} point${Math.abs(Math.round(ramp)) > 1 ? 's' : ''} sur 4 semaines.`;
   $('hero-title').innerHTML = `${state[0]}&nbsp;: ${esc(state[1])}`;
   $('hero-trend').textContent = trend;
   fitnessChart($('fitness-chart'), rows);
@@ -273,8 +275,8 @@ function renderMoreRuns() {
   const next = runs.slice(shown, shown + 25);
   $('runs-body').insertAdjacentHTML('beforeend', next.map(r => `
     <tr tabindex="0" data-id="${esc(r.id)}">
-      <td>${esc(dayDate(r.date))}</td>
-      <td class="n">${esc(r.name || 'Course')}${r.type === 'TrailRun' ? '<span class="tag">trail</span>' : ''}${r.type === 'VirtualRun' ? '<span class="tag">tapis</span>' : ''}</td>
+      <td class="hide-sm">${esc(dayDate(r.date))}</td>
+      <td class="n">${esc(r.name || 'Course')}${r.type === 'TrailRun' ? '<span class="tag">trail</span>' : ''}${r.type === 'VirtualRun' ? '<span class="tag">tapis</span>' : ''}<small class="m-date">${esc(dayDate(r.date))}</small></td>
       <td class="r">${km(r.distance)} km</td>
       <td class="r hide-sm">${fmtDur(r.moving_time)}</td>
       <td class="r">${fmtPace(paceOf(r.average_speed))}</td>

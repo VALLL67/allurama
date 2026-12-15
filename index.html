@@ -56,10 +56,14 @@
   <header class="top">
     <span class="wordmark small">ALLURAMA</span>
     <span id="who" class="who"></span>
-    <span id="demo-flag" class="flag" hidden>Démo · données fictives</span>
+    <span id="demo-flag" class="flag" hidden>Démo<span class="flag-more"> · données fictives</span></span>
     <nav class="actions">
-      <button class="btn ghost sm" id="refresh-btn" title="Actualiser">Actualiser</button>
-      <button class="btn ghost sm" id="logout-btn">Déconnexion</button>
+      <button class="btn ghost sm" id="refresh-btn" title="Actualiser" aria-label="Actualiser">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span>Actualiser</span>
+      </button>
+      <button class="btn ghost sm" id="logout-btn" title="Déconnexion" aria-label="Déconnexion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span id="logout-txt">Déconnexion</span>
+      </button>
     </nav>
   </header>
 
@@ -129,7 +133,7 @@
         <h3>Sorties</h3>
         <div class="scroll">
           <table class="runs">
-            <thead><tr><th>Date</th><th>Sortie</th><th class="r">Distance</th><th class="r hide-sm">Durée</th><th class="r">Allure</th><th class="r hide-sm">FC</th><th class="r hide-sm">D+</th><th class="r hide-sm">Charge</th></tr></thead>
+            <thead><tr><th class="hide-sm">Date</th><th>Sortie</th><th class="r">Distance</th><th class="r hide-sm">Durée</th><th class="r">Allure</th><th class="r hide-sm">FC</th><th class="r hide-sm">D+</th><th class="r hide-sm">Charge</th></tr></thead>
             <tbody id="runs-body"></tbody>
           </table>
         </div>
