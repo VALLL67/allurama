@@ -232,3 +232,7 @@ svg.drawn .lines,svg.drawn .dots,svg.drawn .endpt{animation:none}
 .legal-body dd{margin:0;overflow-wrap:anywhere}
 .legal-body .updated{color:var(--mute);font-size:14px;margin-top:32px}
 @media(max-width:480px){.legal-body dl{grid-template-columns:1fr;gap:2px}.legal-body dd{margin-bottom:10px}}
+
+/* Titre cliquable : même apparence qu'avant */
+#home-link{color:inherit;text-decoration:none}
+#home-link:focus-visible{outline:3px solid var(--acid);outline-offset:4px}

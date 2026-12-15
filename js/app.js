@@ -9,7 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
-const VERSION = '1.8'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
+const VERSION = '1.9'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -547,6 +547,12 @@ $('logout-btn').addEventListener('click', () => {
   if (!isDemo) clearCreds();
   if (location.hash === '#demo') history.replaceState(null, '', location.pathname);
   showLogin();
+});
+// Clic sur ALLURAMA : retour en haut de page (en douceur, sauf si l'appareil limite les animations)
+$('home-link').addEventListener('click', e => {
+  e.preventDefault();
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
 });
 $('refresh-btn').addEventListener('click', () => load());
 $('more-btn').addEventListener('click', renderMoreRuns);
