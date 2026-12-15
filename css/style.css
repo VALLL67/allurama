@@ -145,3 +145,6 @@ svg .grid{stroke:var(--line);stroke-width:1}
 .zone .b i{display:block;height:100%}
 .ext{display:inline-block;margin-top:24px;font-weight:700}
 .leaflet-container{background:var(--panel)}
+
+/* Fond OpenStreetMap passé en mode sombre */
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.35)}
