@@ -30,8 +30,18 @@ function clearCreds() {
 }
 
 /* ---------- démarrage ---------- */
+// Relance le tracé de la piste (au chargement, après une déconnexion, au retour arrière du navigateur).
+function drawTrack() {
+  const el = $('login');
+  el.classList.remove('draw');
+  void el.getBoundingClientRect(); // force le navigateur à repartir de zéro
+  el.classList.add('draw');
+}
+addEventListener('pageshow', e => { if (e.persisted && !$('login').hidden) drawTrack(); });
+
 function showLogin(msg) {
   $('app').hidden = true; $('login').hidden = false;
+  drawTrack();
   $('login-error').hidden = !msg; $('login-error').textContent = msg || '';
 }
 

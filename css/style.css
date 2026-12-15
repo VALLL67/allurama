@@ -38,16 +38,11 @@ input:focus{border-color:var(--acid);outline:none}
 .login-art{background:var(--acid);color:#0b0d0c;overflow:hidden;position:relative}
 .login-art svg{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.9;z-index:1}
 /* Piste qui se dessine : chaque ligne se trace, de l'extérieur vers l'intérieur */
-.lane{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.4s cubic-bezier(.6,0,.2,1) backwards}
-.lane:nth-child(2){animation-delay:.15s}.lane:nth-child(3){animation-delay:.3s}.lane:nth-child(4){animation-delay:.45s}
+/* (relancé par app.js à chaque affichage de l'écran de connexion) */
+.lane{stroke-dasharray:1;stroke-dashoffset:0}
+.login.draw .lane{animation:draw 1.4s cubic-bezier(.6,0,.2,1) backwards}
+.login.draw .lane:nth-child(2){animation-delay:.15s}.login.draw .lane:nth-child(3){animation-delay:.3s}.login.draw .lane:nth-child(4){animation-delay:.45s}
 @keyframes draw{from{stroke-dashoffset:1}}
-/* Coureurs : un trait qui fait le tour de son couloir, une fois la piste tracée */
-.runner{stroke-dasharray:.035 .965;animation:run 7s linear 1.7s infinite,show .6s ease 1.7s backwards}
-.r1{stroke:#0b0d0c}
-.r2{stroke:#ff6a3d;animation-duration:8.4s,.6s}
-@keyframes run{to{stroke-dashoffset:-1}}
-@keyframes show{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.runner{display:none}}
 .login-box{padding:clamp(24px,6vw,80px);display:flex;flex-direction:column;justify-content:safe center;max-width:620px;overflow-y:auto}
 .lead{font-size:19px;color:var(--mute);margin:14px 0 28px}
 form label{display:block;font-weight:700;margin-bottom:16px}
