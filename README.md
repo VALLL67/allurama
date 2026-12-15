@@ -30,6 +30,15 @@ Site 100 % statique : il s'héberge gratuitement sur **GitHub Pages**, sans serv
 
 Chaque `git push` sur `main` redéploie le site automatiquement.
 
+### Domaine personnel
+
+Le site est publié sur **https://allurama.valcloud.fr** :
+
+- GitHub : **Settings → Pages → Custom domain** = `allurama.valcloud.fr`, avec **Enforce HTTPS** coché
+  (pas besoin de fichier `CNAME` : le site est publié par GitHub Actions) ;
+- Cloudflare : enregistrement `CNAME` `allurama` → `valll67.github.io`, en **DNS uniquement** (nuage gris),
+  sinon GitHub ne peut pas créer ni renouveler le certificat HTTPS.
+
 ## Connexion à Intervals.icu
 
 Au premier lancement, le site te demande :

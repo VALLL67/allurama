@@ -47,7 +47,7 @@ export function makeDemo() {
       name: trail ? 'Trail du dimanche' : plan.kind, distance: km * 1000, moving_time: moving,
       elapsed_time: moving + Math.round(r() * 120), total_elevation_gain: Math.round(km * (trail ? 32 : 6 + r() * 6)),
       average_speed: km * 1000 / moving, average_heartrate: hr, max_heartrate: hr + 12 + Math.round(r() * 10),
-      icu_training_load: load, source: 'GARMIN_CONNECT', icu_hr_zone_times: zt, icu_hr_zones: HR_ZONES,
+      icu_training_load: load, source: 'GARMIN_CONNECT', device_name: 'Forerunner 265', icu_hr_zone_times: zt, icu_hr_zones: HR_ZONES,
     });
     loadByDay.set(ymd(d), (loadByDay.get(ymd(d)) || 0) + load);
   }

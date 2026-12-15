@@ -9,7 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
-const VERSION = '1.6'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
+const VERSION = '1.7'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -321,7 +321,8 @@ async function openDetail(id, fromKeyboard = false) {
   $('detail').querySelector('.detail-panel').scrollTop = 0;
   // Une entrée d'historique : le bouton/geste « retour » du téléphone ferme le détail au lieu de quitter le site.
   if (!history.state?.detail) history.pushState({ detail: key }, '');
-  $('d-date').textContent = longDate(r.date) + ' · ' + r.date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const when = longDate(r.date) + ' · ' + r.date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  $('d-date').textContent = [when, deviceLabel(r)].filter(Boolean).join(' · ');
   $('d-title').textContent = r.name || 'Course';
   const figs = [
     ['Distance', `${km(r.distance)} km`], ['Durée', fmtDur(r.moving_time)], ['Allure', `${fmtPace(paceOf(r.average_speed))} /km`],
@@ -354,12 +355,23 @@ async function openDetail(id, fromKeyboard = false) {
   const pFull = req.full.then(full => {
     if (openId !== key || $('detail').hidden || !full) return full;
     if (full.icu_hr_zone_times) renderZones(full.icu_hr_zone_times, full.icu_hr_zones || r.icu_hr_zones);
+    const dev = deviceLabel({ ...r, ...full });
+    if (dev) $('d-date').textContent = [when, dev].join(' · ');
     return full;
   });
   const [full, streams] = await Promise.all([pFull, pStreams]);
   if (openId === key && !$('detail').hidden && !streams && !full) {
     $('d-loading').hidden = false; $('d-loading').textContent = 'Détail indisponible pour cette sortie.';
   }
+}
+
+// Appareil et source de la sortie (les conditions d'Intervals demandent de garder l'indication
+// des activités venant de Garmin et le nom de l'appareil).
+function deviceLabel(a) {
+  const dev = (a.device_name || '').trim();
+  const garmin = /garmin/i.test(a.source || '') || /garmin/i.test(dev);
+  if (garmin) return dev ? (/garmin/i.test(dev) ? dev : `Garmin ${dev}`) : 'Garmin';
+  return dev;
 }
 
 function renderStreams(streams) {
@@ -383,7 +395,7 @@ function renderStreams(streams) {
       scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false,
     } : { zoomControl: true, attributionControl: true });
     window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
     }).addTo(map);
     const line = window.L.polyline(pts, { color: '#c6ff3d', weight: 4, interactive: !locked }).addTo(map);
     map.fitBounds(line.getBounds(), { padding: [20, 20] });

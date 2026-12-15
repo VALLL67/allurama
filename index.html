@@ -6,6 +6,7 @@
 <title>Allurama — dashboard course à pied</title>
 <meta name="description" content="Tableau de bord course à pied branché sur Intervals.icu : forme, volume, records, sorties.">
 <meta name="theme-color" content="#0b0d0c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://intervals.icu; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -33,12 +34,12 @@
   <div class="login-box">
     <h1 class="wordmark">ALLURAMA</h1>
     <p class="lead">Ton dashboard course à pied, branché sur Intervals.icu.</p>
-    <form id="login-form" autocomplete="off">
-      <label for="athlete">ID athlète
-        <input id="athlete" name="athlete" placeholder="i123456" required spellcheck="false">
+    <form id="login-form">
+      <label>ID athlète
+        <input id="athlete" name="athlete" type="text" placeholder="i123456" required spellcheck="false" autocomplete="username" autocapitalize="off">
       </label>
-      <label for="apikey">Clé API
-        <input id="apikey" name="apikey" type="password" placeholder="Ta clé API Intervals" required spellcheck="false">
+      <label>Clé API
+        <input id="apikey" name="apikey" type="password" placeholder="Ta clé API Intervals" required spellcheck="false" autocomplete="current-password">
       </label>
       <label class="check"><input id="remember" type="checkbox" checked> Mémoriser sur cet appareil</label>
       <p class="hint">Les deux se trouvent sur intervals.icu → Settings → <b>Developer Settings</b>, en bas de page. Ta clé reste dans ce navigateur et n'est envoyée qu'à Intervals.icu.</p>
@@ -55,14 +56,14 @@
 <!-- Dashboard -->
 <div id="app" hidden>
   <header class="top">
-    <span class="wordmark small">ALLURAMA</span>
+    <h1 class="wordmark small">ALLURAMA</h1>
     <span id="who" class="who"></span>
     <span id="demo-flag" class="flag" hidden>Démo<span class="flag-more"> · données fictives</span></span>
     <nav class="actions">
-      <button class="btn ghost sm" id="refresh-btn" title="Actualiser" aria-label="Actualiser">
+      <button type="button" class="btn ghost sm" id="refresh-btn" title="Actualiser" aria-label="Actualiser">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg><span>Actualiser</span>
       </button>
-      <button class="btn ghost sm" id="logout-btn" title="Déconnexion" aria-label="Déconnexion">
+      <button type="button" class="btn ghost sm" id="logout-btn" title="Déconnexion" aria-label="Déconnexion">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span id="logout-txt">Déconnexion</span>
       </button>
     </nav>
@@ -75,7 +76,7 @@
     <section class="hero">
       <div class="hero-text">
         <p class="kicker" id="hero-date"></p>
-        <h2 id="hero-title"></h2>
+        <h2 id="hero-title">Ta forme</h2>
         <p id="hero-trend" class="trend"></p>
         <div class="fit-figs">
           <div><span class="lbl">Forme <small>CTL</small></span><b id="ctl" class="num c-acid"></b></div>
@@ -138,26 +139,26 @@
             <tbody id="runs-body"></tbody>
           </table>
         </div>
-        <button class="btn ghost" id="more-btn" hidden>Afficher plus</button>
+        <button type="button" class="btn ghost" id="more-btn" hidden>Afficher plus</button>
       </div>
     </section>
 
-    <footer class="foot"><div class="wrap">Données : Intervals.icu · Carte : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span id="updated"></span> · <button type="button" class="linkbtn" data-legal>Mentions légales</button></div></footer>
+    <footer class="foot"><div class="wrap">Données : Intervals.icu · Carte : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <span id="updated"></span> · <button type="button" class="linkbtn" data-legal>Mentions légales</button></div></footer>
   </main>
 </div>
 
 <!-- Détail d'une sortie -->
 <div id="detail" class="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
   <div class="detail-panel">
-    <header class="detail-head">
-      <button class="btn ghost sm" id="d-close" title="Retour" aria-label="Retour">
+    <div class="detail-head">
+      <button type="button" class="btn ghost sm" id="d-close" title="Retour" aria-label="Retour">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span>
       </button>
       <div class="d-head-txt">
         <p class="kicker" id="d-date"></p>
-        <h2 id="d-title"></h2>
+        <h2 id="d-title">Sortie</h2>
       </div>
-    </header>
+    </div>
     <div class="d-figs" id="d-figs"></div>
     <div id="d-loading" class="sub" hidden></div>
     <div id="d-skel" class="skel" hidden aria-label="Chargement du détail" role="status">
@@ -174,22 +175,22 @@
     <div id="d-splits" class="splits"></div>
     <h4 id="d-zones-title" hidden>Temps par zone cardiaque</h4>
     <div id="d-zones" class="zones"></div>
-    <p><a id="d-link" class="ext" target="_blank" rel="noopener">Ouvrir dans Intervals.icu ↗</a></p>
+    <p><a id="d-link" class="ext" href="https://intervals.icu/" target="_blank" rel="noopener">Ouvrir dans Intervals.icu ↗</a></p>
   </div>
 </div>
 
 <!-- Mentions légales -->
 <div id="legal" class="detail" hidden role="dialog" aria-modal="true" aria-labelledby="l-title">
   <div class="detail-panel">
-    <header class="detail-head">
-      <button class="btn ghost sm" id="l-close" title="Retour" aria-label="Retour">
+    <div class="detail-head">
+      <button type="button" class="btn ghost sm" id="l-close" title="Retour" aria-label="Retour">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span>
       </button>
       <div class="d-head-txt">
         <p class="kicker">Allurama</p>
         <h2 id="l-title">Mentions légales</h2>
       </div>
-    </header>
+    </div>
     <div class="legal-body">
       <p>Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), voici les informations relatives à l'éditeur et à l'hébergeur de ce site.</p>
 
@@ -215,7 +216,8 @@
       <h3>Crédits</h3>
       <dl>
         <dt>Données</dt><dd>Intervals.icu</dd>
-        <dt>Fond de carte</dt><dd>© les contributeurs d'OpenStreetMap — licence ODbL</dd>
+        <dt>Activités</dt><dd>Enregistrées avec des appareils Garmin et synchronisées via Garmin Connect ; l'appareil est indiqué sur chaque sortie</dd>
+        <dt>Fond de carte</dt><dd>© OpenStreetMap contributors — licence ODbL</dd>
         <dt>Carte</dt><dd>Leaflet © Volodymyr Agafonkin — licence BSD 2-Clause</dd>
         <dt>Polices</dt><dd>Archivo et JetBrains Mono — licence SIL Open Font License</dd>
       </dl>
