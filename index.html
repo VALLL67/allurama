@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allure — dashboard course à pied</title>
+<meta name="description" content="Tableau de bord course à pied branché sur Intervals.icu : forme, volume, records, sorties.">
+<meta name="theme-color" content="#0b0d0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Écran de connexion -->
+<section id="login" class="login" hidden>
+  <div class="login-art" aria-hidden="true">
+    <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <ellipse cx="300" cy="300" rx="280" ry="170"/>
+        <ellipse cx="300" cy="300" rx="250" ry="140"/>
+        <ellipse cx="300" cy="300" rx="220" ry="110"/>
+        <ellipse cx="300" cy="300" rx="190" ry="80"/>
+      </g>
+    </svg>
+  </div>
+  <div class="login-box">
+    <h1 class="wordmark">ALLURE</h1>
+    <p class="lead">Ton dashboard course à pied, branché sur Intervals.icu.</p>
+    <form id="login-form" autocomplete="off">
+      <label for="athlete">ID athlète
+        <input id="athlete" name="athlete" placeholder="i123456" required spellcheck="false">
+      </label>
+      <label for="apikey">Clé API
+        <input id="apikey" name="apikey" type="password" placeholder="Ta clé API Intervals" required spellcheck="false">
+      </label>
+      <label class="check"><input id="remember" type="checkbox" checked> Mémoriser sur cet appareil</label>
+      <p class="hint">Les deux se trouvent sur intervals.icu → Settings → <b>Developer Settings</b>, en bas de page. Ta clé reste dans ce navigateur et n'est envoyée qu'à Intervals.icu.</p>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <div class="row">
+        <button type="submit" class="btn primary" id="login-btn">Se connecter</button>
+        <button type="button" class="btn ghost" id="demo-btn">Voir la démo</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<div id="app" hidden>
+  <header class="top">
+    <span class="wordmark small">ALLURE</span>
+    <span id="who" class="who"></span>
+    <span id="demo-flag" class="flag" hidden>Démo · données fictives</span>
+    <nav class="actions">
+      <button class="btn ghost sm" id="refresh-btn" title="Actualiser">Actualiser</button>
+      <button class="btn ghost sm" id="logout-btn">Déconnexion</button>
+    </nav>
+  </header>
+
+  <div id="loading" class="loading" role="status"><div class="bar"><i></i></div><span id="loading-text">Chargement de tes données…</span></div>
+  <p id="app-error" class="error wide" role="alert" hidden></p>
+
+  <main id="main" hidden>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="kicker" id="hero-date"></p>
+        <h2 id="hero-title"></h2>
+        <p id="hero-trend" class="trend"></p>
+        <div class="fit-figs">
+          <div><span class="lbl">Forme <small>CTL</small></span><b id="ctl" class="num c-acid"></b></div>
+          <div><span class="lbl">Fatigue <small>ATL</small></span><b id="atl" class="num c-orange"></b></div>
+          <div><span class="lbl">Fraîcheur <small>TSB</small></span><b id="tsb" class="num"></b></div>
+        </div>
+      </div>
+      <figure class="hero-chart">
+        <svg id="fitness-chart" role="img" aria-label="Forme, fatigue et fraîcheur sur 4 mois"></svg>
+        <figcaption class="legend"><i class="k acid"></i>Forme <i class="k orange"></i>Fatigue <i class="k ink"></i>Fraîcheur</figcaption>
+      </figure>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h3>Cette semaine</h3>
+        <div class="week-grid" id="week-figs"></div>
+        <h4>Volume des 12 dernières semaines</h4>
+        <svg id="weeks-chart" class="chart" role="img" aria-label="Kilomètres par semaine"></svg>
+      </div>
+    </section>
+
+    <section class="band alt">
+      <div class="wrap">
+        <h3 id="year-title">Ton année</h3>
+        <div class="scroll"><svg id="heatmap" role="img" aria-label="Kilomètres par jour sur 12 mois"></svg></div>
+        <p class="legend scale"><span>Moins</span><i style="--l:0"></i><i style="--l:1"></i><i style="--l:2"></i><i style="--l:3"></i><i style="--l:4"></i><span>Plus</span></p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap two">
+        <div>
+          <h3>Records</h3>
+          <p class="sub">Meilleurs temps mesurés par Intervals sur ces distances.</p>
+          <div id="records" class="records"></div>
+        </div>
+        <div>
+          <h3>Prédictions</h3>
+          <p class="sub" id="pred-sub"></p>
+          <div id="predictions" class="records"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt">
+      <div class="wrap">
+        <h3 id="prog-title">Progression</h3>
+        <p class="sub">Mètres parcourus par battement de cœur, sortie par sortie (plus c'est haut, plus tu cours vite à effort égal). La ligne suit la moyenne glissante.</p>
+        <svg id="eff-chart" class="chart tall" role="img" aria-label="Efficacité de course sur 6 mois"></svg>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h3>Sorties</h3>
+        <div class="scroll">
+          <table class="runs">
+            <thead><tr><th>Date</th><th>Sortie</th><th class="r">Distance</th><th class="r hide-sm">Durée</th><th class="r">Allure</th><th class="r hide-sm">FC</th><th class="r hide-sm">D+</th><th class="r hide-sm">Charge</th></tr></thead>
+            <tbody id="runs-body"></tbody>
+          </table>
+        </div>
+        <button class="btn ghost" id="more-btn" hidden>Afficher plus</button>
+      </div>
+    </section>
+
+    <footer class="foot"><div class="wrap">Données : Intervals.icu · <span id="updated"></span></div></footer>
+  </main>
+</div>
+
+<!-- Détail d'une sortie -->
+<div id="detail" class="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <div class="detail-panel">
+    <header class="detail-head">
+      <div>
+        <p class="kicker" id="d-date"></p>
+        <h2 id="d-title"></h2>
+      </div>
+      <button class="btn ghost sm" id="d-close" aria-label="Fermer">Fermer</button>
+    </header>
+    <div class="d-figs" id="d-figs"></div>
+    <div id="d-loading" class="sub">Chargement du détail…</div>
+    <div id="d-map" class="d-map" hidden></div>
+    <h4 id="d-chart-title" hidden>Allure et fréquence cardiaque</h4>
+    <svg id="d-chart" class="chart tall" hidden role="img" aria-label="Allure et FC au fil de la sortie"></svg>
+    <h4 id="d-splits-title" hidden>Temps au kilomètre</h4>
+    <div id="d-splits" class="splits"></div>
+    <h4 id="d-zones-title" hidden>Temps par zone cardiaque</h4>
+    <div id="d-zones" class="zones"></div>
+    <p><a id="d-link" class="ext" target="_blank" rel="noopener">Ouvrir dans Intervals.icu ↗</a></p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
