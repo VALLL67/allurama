@@ -29,8 +29,9 @@ input{font:16px var(--mono);width:100%;background:var(--panel);color:var(--ink);
 input:focus{border-color:var(--acid);outline:none}
 .error{color:#ffb4a0;background:#3a140b;border-left:4px solid var(--orange);padding:10px 14px;margin:12px 0}
 .error.wide{max-width:1240px;margin:20px auto}
-.wordmark{font-family:var(--head);font-stretch:125%;font-weight:900;letter-spacing:-.03em;font-size:clamp(56px,11vw,104px);line-height:.9;margin:0}
-.wordmark.small{font-size:24px}
+.wordmark{font-family:var(--head);font-stretch:125%;font-weight:900;letter-spacing:-.03em;font-size:clamp(40px,5.6vw,72px);line-height:.9;margin:0}
+.wordmark.small{font-size:22px}
+.login .wordmark{font-stretch:105%}
 
 /* login */
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}

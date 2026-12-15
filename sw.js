@@ -1,6 +1,6 @@
 // Service worker minimal : met en cache l'interface pour une ouverture rapide.
 // Les appels à Intervals.icu ne sont jamais mis en cache.
-const CACHE = 'allure-v1';
+const CACHE = 'allurama-v1';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/api.js', 'js/charts.js', 'js/demo.js', 'js/util.js', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', e => {

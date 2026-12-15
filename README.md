@@ -1,4 +1,4 @@
-# Allure — dashboard course à pied
+# Allurama — dashboard course à pied
 
 Un tableau de bord pour tes sorties, branché directement sur **Intervals.icu** (qui reçoit tout depuis ta Garmin).
 Site 100 % statique : il s'héberge gratuitement sur **GitHub Pages**, sans serveur.
@@ -14,19 +14,19 @@ Site 100 % statique : il s'héberge gratuitement sur **GitHub Pages**, sans serv
 
 ## Mise en ligne (5 minutes)
 
-1. Crée un dépôt sur GitHub (par exemple `allure`). Avec un compte gratuit, il doit être **public** : ce n'est pas un problème, ta clé n'est jamais dans le code.
+1. Crée un dépôt sur GitHub (par exemple `allurama`). Avec un compte gratuit, il doit être **public** : ce n'est pas un problème, ta clé n'est jamais dans le code.
 2. Envoie-y le contenu de ce dossier :
    ```bash
    git init
    git add .
-   git commit -m "Allure"
+   git commit -m "Allurama"
    git branch -M main
-   git remote add origin https://github.com/TON-PSEUDO/allure.git
+   git remote add origin https://github.com/TON-PSEUDO/allurama.git
    git push -u origin main
    ```
 3. Sur GitHub, va dans **Settings → Pages** et, sous *Build and deployment*, choisis **Source : GitHub Actions**.
 4. Le workflow *Déployer sur GitHub Pages* se lance tout seul (onglet **Actions**). Une fois qu'il est vert, ton site est en ligne à
-   `https://TON-PSEUDO.github.io/allure/`.
+   `https://TON-PSEUDO.github.io/allurama/`.
 
 Chaque `git push` sur `main` redéploie le site automatiquement.
 
