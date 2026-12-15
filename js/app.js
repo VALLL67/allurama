@@ -9,7 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
-const VERSION = '1.9'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
+const VERSION = '1.10'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -461,30 +461,8 @@ function hideDetail() {
   if (map) { map.remove(); map = null; }
   resetSwipe();
 }
-addEventListener('popstate', () => {
-  if (!$('legal').hidden) hideLegal();
-  else if (!$('detail').hidden) hideDetail();
-});
-if (history.state?.detail || history.state?.legal) history.replaceState(null, ''); // après un rechargement
-
-/* ---------- mentions légales (même principe : le retour du téléphone les ferme) ---------- */
-function openLegal() {
-  $('legal').hidden = false; document.body.style.overflow = 'hidden';
-  $('legal').querySelector('.detail-panel').scrollTop = 0;
-  if (!history.state?.legal) history.pushState({ legal: 1 }, '');
-}
-function closeLegal() {
-  if ($('legal').hidden) return;
-  if (history.state?.legal) history.back();
-  else hideLegal();
-}
-function hideLegal() {
-  $('legal').hidden = true;
-  if ($('detail').hidden) document.body.style.overflow = '';
-}
-document.addEventListener('click', e => { if (e.target.closest('[data-legal]')) openLegal(); });
-$('l-close').addEventListener('click', closeLegal);
-$('legal').addEventListener('click', e => { if (e.target === $('legal')) closeLegal(); });
+addEventListener('popstate', () => { if (!$('detail').hidden) hideDetail(); });
+if (history.state?.detail) history.replaceState(null, ''); // après un rechargement
 
 /* ---------- glisser vers la droite pour fermer (mobile) ---------- */
 const panel = document.querySelector('.detail-panel');
@@ -542,7 +520,11 @@ $('login-form').addEventListener('submit', async e => {
     $('login-btn').disabled = false; $('login-btn').textContent = 'Se connecter';
   }
 });
-$('demo-btn').addEventListener('click', () => start(null, { demo: true }));
+$('demo-btn').addEventListener('click', () => {
+  // #demo dans l'adresse : après un retour arrière (ex. depuis les mentions légales), on reste en démo
+  history.replaceState(history.state, '', '#demo');
+  start(null, { demo: true });
+});
 $('logout-btn').addEventListener('click', () => {
   if (!isDemo) clearCreds();
   if (location.hash === '#demo') history.replaceState(null, '', location.pathname);
@@ -564,9 +546,7 @@ $('runs-body').addEventListener('keydown', e => {
 $('d-close').addEventListener('click', closeDetail);
 $('detail').addEventListener('click', e => { if (e.target === $('detail')) closeDetail(); });
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if (!$('legal').hidden) closeLegal();
-  else if (!$('detail').hidden) closeDetail();
+  if (e.key === 'Escape' && !$('detail').hidden) closeDetail();
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {

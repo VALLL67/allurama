@@ -224,7 +224,12 @@ svg.drawn .lines,svg.drawn .dots,svg.drawn .endpt{animation:none}
 .linkbtn:focus-visible{outline:3px solid var(--acid);outline-offset:2px}
 .legal-link{margin:28px 0 0;font-size:14px}
 .legal-body{max-width:70ch;padding:8px 0 24px;color:#d6ddd7}
-.legal-body h3{font-size:20px;font-stretch:110%;color:var(--ink);margin:32px 0 10px}
+.legal-body h2{font-size:20px;font-stretch:110%;color:var(--ink);margin:32px 0 10px}
+/* Page séparée des mentions légales */
+.legal-main{padding-top:clamp(24px,4vw,48px);padding-bottom:40px}
+.legal-main h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+a.wordmark{color:var(--ink);text-decoration:none}
+a.btn{color:var(--ink);text-decoration:none}
 .legal-body p,.legal-body li{margin:0 0 10px}
 .legal-body ul{padding-left:20px;margin:0}
 .legal-body dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 14px;margin:0;border-top:2px solid var(--ink);padding-top:12px}

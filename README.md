@@ -27,7 +27,7 @@ Les activités importées dans Intervals.icu depuis Strava ne sont pas accessibl
 - La clé API reste dans votre navigateur et n'est envoyée qu'à Intervals.icu. « Déconnexion » l'efface.
 - Ni cookie, ni mesure d'audience.
 
-Détails dans les [mentions légales](https://allurama.valcloud.fr), accessibles en bas de chaque page.
+Détails dans les [mentions légales](https://allurama.valcloud.fr/mentions-legales.html).
 
 ## Crédits
 
