@@ -12,7 +12,7 @@
 <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -203,7 +203,7 @@
 
       <h3>Propriété intellectuelle</h3>
       <p>L'ensemble des contenus de ce site (textes, mise en page, éléments graphiques) est la propriété de Valentin Stoll, sauf mention contraire. Toute reproduction, totale ou partielle, sans autorisation préalable est interdite.</p>
-      <p>Les noms et marques cités (Intervals.icu, Garmin, OpenStreetMap et les services mentionnés) appartiennent à leurs propriétaires respectifs et sont utilisés uniquement à titre descriptif. Les fonds de carte sont © les contributeurs OpenStreetMap, sous licence ODbL. Les polices Archivo et JetBrains Mono sont hébergées sur ce site et distribuées sous licence SIL Open Font License.</p>
+      <p>Les noms et marques cités (Intervals.icu, Garmin, OpenStreetMap et les services mentionnés) appartiennent à leurs propriétaires respectifs et sont utilisés uniquement à titre descriptif. Les fonds de carte sont © les contributeurs OpenStreetMap, sous licence ODbL. Les polices Archivo et JetBrains Mono sont hébergées sur ce site et distribuées sous licence SIL Open Font License. La carte utilise la bibliothèque Leaflet (© Volodymyr Agafonkin et contributeurs), hébergée sur ce site sous licence BSD 2-Clause.</p>
 
       <h3>Données personnelles</h3>
       <p>Ce site ne comporte ni compte utilisateur hébergé par l'éditeur, ni outil de mesure d'audience. Aucune donnée personnelle n'est collectée par l'éditeur.</p>
@@ -217,7 +217,6 @@
       <p>Pour fonctionner, votre navigateur contacte directement les services suivants, qui reçoivent à cette occasion votre adresse IP :</p>
       <ul>
         <li><b>Intervals.icu</b> : récupération de vos données d'entraînement.</li>
-        <li><b>cdnjs (Cloudflare)</b> : chargement de la bibliothèque de carte (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">politique de confidentialité de Cloudflare</a>).</li>
         <li><b>OpenStreetMap</b> : affichage du fond de carte (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">politique de confidentialité de la Fondation OpenStreetMap</a>).</li>
       </ul>
 
@@ -229,7 +228,7 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script src="vendor/leaflet/leaflet.js" defer></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

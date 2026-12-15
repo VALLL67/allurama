@@ -62,6 +62,9 @@ Puis ouvre <http://localhost:8000> (ou <http://localhost:8000/#demo> pour la dé
 ```
 index.html            page unique
 css/style.css         styles (thème sombre, vert acide)
+css/fonts.css         déclaration des polices hébergées
+fonts/                polices Archivo et JetBrains Mono (licence SIL OFL)
+vendor/leaflet/       librairie de carte Leaflet 1.9.4 (licence BSD 2-Clause)
 js/api.js             appels à l'API Intervals.icu
 js/app.js             calculs et affichage
 js/charts.js          graphiques SVG
