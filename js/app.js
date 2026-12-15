@@ -292,10 +292,14 @@ function renderMoreRuns() {
 /* ---------- détail ---------- */
 let map = null;
 
-async function openDetail(id) {
+async function openDetail(id, fromKeyboard = false) {
   const r = runs.find(x => String(x.id) === String(id));
   if (!r) return;
+  resetSwipe();
   $('detail').hidden = false; document.body.style.overflow = 'hidden';
+  $('detail').querySelector('.detail-panel').scrollTop = 0;
+  // Une entrée d'historique : le bouton/geste « retour » du téléphone ferme le détail au lieu de quitter le site.
+  if (!history.state?.detail) history.pushState({ detail: String(r.id) }, '');
   $('d-date').textContent = longDate(r.date) + ' · ' + r.date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   $('d-title').textContent = r.name || 'Course';
   const figs = [
@@ -308,7 +312,7 @@ async function openDetail(id) {
   $('d-splits').innerHTML = ''; $('d-zones').innerHTML = '';
   $('d-loading').hidden = false; $('d-loading').textContent = 'Chargement du détail…';
   $('d-link').hidden = isDemo; $('d-link').href = `https://intervals.icu/activities/${encodeURIComponent(r.id)}`;
-  $('d-close').focus();
+  if (fromKeyboard) $('d-close').focus(); // au clavier seulement (évite le cadre vert au toucher)
 
   const [full, streams] = await Promise.all([
     Promise.resolve(source.activity(r.id)).catch(() => null),
@@ -362,7 +366,7 @@ async function openDetail(id) {
       const sorted = splits.filter(s => s.full).map(s => s.s).sort((a, b) => a - b);
       const fast = sorted[0] || splits[0].s, med = sorted[Math.floor(sorted.length / 2)] || fast;
       $('d-splits-title').hidden = false;
-      $('d-splits').innerHTML = splits.map(s => `<div class="split${s.s > med * 1.05 ? ' slow' : ''}"><span>${esc(s.k)}</span><span class="b"><i style="width:${Math.max(8, Math.pow(fast / s.s, 3) * 100).toFixed(1)}%"></i></span><span>${fmtPace(s.s)}${s.full ? '' : ' /km'}</span></div>`).join('');
+      $('d-splits').innerHTML = splits.map(s => `<div class="split${s.s > med * 1.05 ? ' slow' : ''}"><span>${esc(s.k)}</span><span class="b"><i style="width:${Math.min(100, Math.max(8, Math.pow(fast / s.s, 3) * 100)).toFixed(1)}%"></i></span><span>${fmtPace(s.s)}${s.full ? '' : ' /km'}</span></div>`).join('');
     }
   }
 
@@ -382,10 +386,57 @@ async function openDetail(id) {
   if (!streams && !full) $('d-loading').hidden = false, $('d-loading').textContent = 'Détail indisponible pour cette sortie.';
 }
 
+// Fermer = revenir en arrière dans l'historique ; c'est l'événement popstate qui cache le panneau.
 function closeDetail() {
+  if ($('detail').hidden) return;
+  if (history.state?.detail) history.back();
+  else hideDetail();
+}
+function hideDetail() {
   $('detail').hidden = true; document.body.style.overflow = '';
   if (map) { map.remove(); map = null; }
+  resetSwipe();
 }
+addEventListener('popstate', () => { if (!$('detail').hidden) hideDetail(); });
+if (history.state?.detail) history.replaceState(null, ''); // après un rechargement
+
+/* ---------- glisser vers la droite pour fermer (mobile) ---------- */
+const panel = document.querySelector('.detail-panel');
+const sw = { on: false, drag: false, x: 0, y: 0, dx: 0 };
+function resetSwipe() {
+  panel.style.transition = ''; panel.style.transform = '';
+  $('detail').style.background = '';
+}
+panel.addEventListener('touchstart', e => {
+  // Pas de geste sur la carte ni sur les zones qui défilent de côté
+  sw.on = e.touches.length === 1 && !e.target.closest('.d-map, .scroll');
+  sw.drag = false; sw.dx = 0;
+  if (sw.on) { sw.x = e.touches[0].clientX; sw.y = e.touches[0].clientY; }
+}, { passive: true });
+panel.addEventListener('touchmove', e => {
+  if (!sw.on) return;
+  const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+  if (!sw.drag) {
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.2) { sw.drag = true; panel.style.transition = 'none'; }
+    else { sw.on = false; return; }
+  }
+  sw.dx = Math.max(0, dx);
+  panel.style.transform = `translateX(${sw.dx}px)`;
+  $('detail').style.background = `rgba(0,0,0,${(0.67 * (1 - sw.dx / panel.offsetWidth)).toFixed(3)})`;
+}, { passive: true });
+panel.addEventListener('touchend', () => {
+  if (!sw.drag) { sw.on = false; return; }
+  sw.on = sw.drag = false;
+  panel.style.transition = 'transform .2s ease';
+  if (sw.dx > Math.min(110, panel.offsetWidth * 0.28)) {
+    panel.style.transform = 'translateX(100%)';
+    setTimeout(closeDetail, 180);
+  } else {
+    panel.style.transform = ''; $('detail').style.background = '';
+  }
+});
+panel.addEventListener('touchcancel', () => { sw.on = sw.drag = false; resetSwipe(); });
 
 /* ---------- événements ---------- */
 $('login-form').addEventListener('submit', async e => {
@@ -416,7 +467,7 @@ $('more-btn').addEventListener('click', renderMoreRuns);
 $('runs-body').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); });
 $('runs-body').addEventListener('keydown', e => {
   const tr = e.target.closest('tr[data-id]');
-  if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(tr.dataset.id); }
+  if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(tr.dataset.id, true); }
 });
 $('d-close').addEventListener('click', closeDetail);
 $('detail').addEventListener('click', e => { if (e.target === $('detail')) closeDetail(); });
