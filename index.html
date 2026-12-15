@@ -9,9 +9,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -197,12 +197,13 @@
       <dl>
         <dt>Hébergeur</dt><dd>GitHub, Inc. (GitHub Pages)</dd>
         <dt>Adresse</dt><dd>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</dd>
+        <dt>Téléphone</dt><dd>+1 877 448 4820</dd>
         <dt>Contact</dt><dd><a href="https://pages.github.com" target="_blank" rel="noopener">https://pages.github.com</a></dd>
       </dl>
 
       <h3>Propriété intellectuelle</h3>
       <p>L'ensemble des contenus de ce site (textes, mise en page, éléments graphiques) est la propriété de Valentin Stoll, sauf mention contraire. Toute reproduction, totale ou partielle, sans autorisation préalable est interdite.</p>
-      <p>Les noms et marques cités (Intervals.icu, Garmin, OpenStreetMap et les services mentionnés) appartiennent à leurs propriétaires respectifs et sont utilisés uniquement à titre descriptif. Les fonds de carte sont © les contributeurs OpenStreetMap, sous licence ODbL.</p>
+      <p>Les noms et marques cités (Intervals.icu, Garmin, OpenStreetMap et les services mentionnés) appartiennent à leurs propriétaires respectifs et sont utilisés uniquement à titre descriptif. Les fonds de carte sont © les contributeurs OpenStreetMap, sous licence ODbL. Les polices Archivo et JetBrains Mono sont hébergées sur ce site et distribuées sous licence SIL Open Font License.</p>
 
       <h3>Données personnelles</h3>
       <p>Ce site ne comporte ni compte utilisateur hébergé par l'éditeur, ni outil de mesure d'audience. Aucune donnée personnelle n'est collectée par l'éditeur.</p>
@@ -216,7 +217,6 @@
       <p>Pour fonctionner, votre navigateur contacte directement les services suivants, qui reçoivent à cette occasion votre adresse IP :</p>
       <ul>
         <li><b>Intervals.icu</b> : récupération de vos données d'entraînement.</li>
-        <li><b>Google Fonts</b> : chargement des polices de caractères (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">politique de confidentialité de Google</a>).</li>
         <li><b>cdnjs (Cloudflare)</b> : chargement de la bibliothèque de carte (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">politique de confidentialité de Cloudflare</a>).</li>
         <li><b>OpenStreetMap</b> : affichage du fond de carte (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">politique de confidentialité de la Fondation OpenStreetMap</a>).</li>
       </ul>
