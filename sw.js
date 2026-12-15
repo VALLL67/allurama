@@ -1,10 +1,10 @@
 // Service worker minimal : met en cache l'interface pour une ouverture rapide.
 // Les appels à Intervals.icu ne sont jamais mis en cache.
-const CACHE = 'allurama-v1';
+const CACHE = 'allurama-v2';
 const SHELL = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/api.js', 'js/charts.js', 'js/demo.js', 'js/util.js', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -14,9 +14,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Réseau d'abord (pour toujours avoir la dernière version), cache si hors ligne.
+  // Réseau d'abord, en revalidant auprès de GitHub (cache: 'no-cache') pour ne jamais
+  // servir une ancienne version après un déploiement. Copie locale si hors ligne.
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request))
   );

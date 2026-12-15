@@ -48,6 +48,7 @@
         <button type="button" class="btn ghost" id="demo-btn">Voir la démo</button>
       </div>
     </form>
+    <p class="legal-link"><button type="button" class="linkbtn" data-legal>Mentions légales</button></p>
   </div>
 </section>
 
@@ -141,7 +142,7 @@
       </div>
     </section>
 
-    <footer class="foot"><div class="wrap">Données : Intervals.icu · Fonds de carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> · <span id="updated"></span></div></footer>
+    <footer class="foot"><div class="wrap">Données : Intervals.icu · Fonds de carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> · <span id="updated"></span> · <button type="button" class="linkbtn" data-legal>Mentions légales</button></div></footer>
   </main>
 </div>
 
@@ -167,6 +168,64 @@
     <h4 id="d-zones-title" hidden>Temps par zone cardiaque</h4>
     <div id="d-zones" class="zones"></div>
     <p><a id="d-link" class="ext" target="_blank" rel="noopener">Ouvrir dans Intervals.icu ↗</a></p>
+  </div>
+</div>
+
+<!-- Mentions légales -->
+<div id="legal" class="detail" hidden role="dialog" aria-modal="true" aria-labelledby="l-title">
+  <div class="detail-panel">
+    <header class="detail-head">
+      <button class="btn ghost sm" id="l-close" title="Retour" aria-label="Retour">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span>
+      </button>
+      <div class="d-head-txt">
+        <p class="kicker">Allurama</p>
+        <h2 id="l-title">Mentions légales</h2>
+      </div>
+    </header>
+    <div class="legal-body">
+      <p>Conformément à la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN), voici les informations relatives à l'éditeur et à l'hébergeur de ce site.</p>
+
+      <h3>Éditeur du site</h3>
+      <dl>
+        <dt>Nom</dt><dd>Valentin Stoll</dd>
+        <dt>Statut</dt><dd>Particulier, site personnel à but non commercial</dd>
+        <dt>E-mail</dt><dd><a href="mailto:contact@valcloud.fr">contact@valcloud.fr</a></dd>
+      </dl>
+
+      <h3>Hébergement</h3>
+      <dl>
+        <dt>Hébergeur</dt><dd>GitHub, Inc. (GitHub Pages)</dd>
+        <dt>Adresse</dt><dd>88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</dd>
+        <dt>Contact</dt><dd><a href="https://pages.github.com" target="_blank" rel="noopener">https://pages.github.com</a></dd>
+      </dl>
+
+      <h3>Propriété intellectuelle</h3>
+      <p>L'ensemble des contenus de ce site (textes, mise en page, éléments graphiques) est la propriété de Valentin Stoll, sauf mention contraire. Toute reproduction, totale ou partielle, sans autorisation préalable est interdite.</p>
+      <p>Les noms et marques cités (Intervals.icu, Garmin, OpenStreetMap et les services mentionnés) appartiennent à leurs propriétaires respectifs et sont utilisés uniquement à titre descriptif. Les fonds de carte sont © les contributeurs OpenStreetMap, sous licence ODbL.</p>
+
+      <h3>Données personnelles</h3>
+      <p>Ce site ne comporte ni compte utilisateur hébergé par l'éditeur, ni outil de mesure d'audience. Aucune donnée personnelle n'est collectée par l'éditeur.</p>
+      <p>Les données d'entraînement affichées proviennent du compte Intervals.icu de la personne connectée. Elles sont récupérées directement par son navigateur auprès d'Intervals.icu et ne transitent par aucun serveur de l'éditeur. Chaque personne ne voit que ses propres données.</p>
+      <p>Si vous me contactez par e-mail, les informations transmises servent uniquement à vous répondre et ne sont pas communiquées à des tiers. Conformément au RGPD, vous pouvez demander l'accès, la rectification ou la suppression de ces données en écrivant à <a href="mailto:contact@valcloud.fr">contact@valcloud.fr</a>.</p>
+
+      <h3>Cookies et stockage local</h3>
+      <p>Ce site n'utilise pas de cookies. L'identifiant athlète et la clé API Intervals.icu sont enregistrés dans le stockage local de votre navigateur, uniquement si vous cochez « Mémoriser sur cet appareil » (sinon ils sont effacés à la fermeture de l'onglet). Ils restent sur votre appareil, ne sont envoyés qu'à Intervals.icu et sont supprimés par le bouton « Déconnexion ». L'interface du site est aussi gardée en cache sur votre appareil pour s'ouvrir plus vite.</p>
+
+      <h3>Services tiers</h3>
+      <p>Pour fonctionner, votre navigateur contacte directement les services suivants, qui reçoivent à cette occasion votre adresse IP :</p>
+      <ul>
+        <li><b>Intervals.icu</b> : récupération de vos données d'entraînement.</li>
+        <li><b>Google Fonts</b> : chargement des polices de caractères (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">politique de confidentialité de Google</a>).</li>
+        <li><b>cdnjs (Cloudflare)</b> : chargement de la bibliothèque de carte (<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">politique de confidentialité de Cloudflare</a>).</li>
+        <li><b>OpenStreetMap</b> : affichage du fond de carte (<a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">politique de confidentialité de la Fondation OpenStreetMap</a>).</li>
+      </ul>
+
+      <h3>Liens externes</h3>
+      <p>Ce site contient des liens vers d'autres sites (Intervals.icu, OpenStreetMap notamment). L'éditeur n'est pas responsable de leur contenu ni de leurs pratiques en matière de données personnelles.</p>
+
+      <p class="updated">Dernière mise à jour : 15/12/2026</p>
+    </div>
   </div>
 </div>
 

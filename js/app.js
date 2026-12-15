@@ -9,6 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
+const VERSION = '1.7'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -114,7 +115,7 @@ function render(profile, acts, well, curves, today) {
   renderRecords(curves);
   renderProgress(today);
   shown = 0; $('runs-body').innerHTML = ''; renderMoreRuns();
-  $('updated').textContent = `mis à jour ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+  $('updated').textContent = `v${VERSION} · mis à jour ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
     + (stravaOnly ? ` · ${stravaOnly} activité(s) importée(s) depuis Strava non lisibles via l'API` : '');
 }
 
@@ -404,8 +405,30 @@ function hideDetail() {
   if (map) { map.remove(); map = null; }
   resetSwipe();
 }
-addEventListener('popstate', () => { if (!$('detail').hidden) hideDetail(); });
-if (history.state?.detail) history.replaceState(null, ''); // après un rechargement
+addEventListener('popstate', () => {
+  if (!$('legal').hidden) hideLegal();
+  else if (!$('detail').hidden) hideDetail();
+});
+if (history.state?.detail || history.state?.legal) history.replaceState(null, ''); // après un rechargement
+
+/* ---------- mentions légales (même principe : le retour du téléphone les ferme) ---------- */
+function openLegal() {
+  $('legal').hidden = false; document.body.style.overflow = 'hidden';
+  $('legal').querySelector('.detail-panel').scrollTop = 0;
+  if (!history.state?.legal) history.pushState({ legal: 1 }, '');
+}
+function closeLegal() {
+  if ($('legal').hidden) return;
+  if (history.state?.legal) history.back();
+  else hideLegal();
+}
+function hideLegal() {
+  $('legal').hidden = true;
+  if ($('detail').hidden) document.body.style.overflow = '';
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-legal]')) openLegal(); });
+$('l-close').addEventListener('click', closeLegal);
+$('legal').addEventListener('click', e => { if (e.target === $('legal')) closeLegal(); });
 
 /* ---------- glisser vers la droite pour fermer (mobile) ---------- */
 const panel = document.querySelector('.detail-panel');
@@ -478,7 +501,11 @@ $('runs-body').addEventListener('keydown', e => {
 });
 $('d-close').addEventListener('click', closeDetail);
 $('detail').addEventListener('click', e => { if (e.target === $('detail')) closeDetail(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detail').hidden) closeDetail(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('legal').hidden) closeLegal();
+  else if (!$('detail').hidden) closeDetail();
+});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => { /* PWA facultative */ });
