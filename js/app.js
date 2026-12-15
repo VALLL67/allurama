@@ -9,7 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
-const VERSION = '1.7'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
+const VERSION = '1.8'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -93,7 +93,11 @@ function setupReveal() {
   if (revealObs || !('IntersectionObserver' in window)) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   revealObs = new IntersectionObserver(entries => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); revealObs.unobserve(e.target); }
+    for (const e of entries) if (e.isIntersecting) {
+      e.target.classList.add('in'); revealObs.unobserve(e.target);
+      // Une fois tracées, les courbes ne se redessinent plus (redimensionnement, rotation du téléphone…)
+      setTimeout(() => e.target.querySelectorAll('svg').forEach(svg => svg.classList.add('drawn')), 2200);
+    }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   for (const el of document.querySelectorAll('#main .hero, #main .band')) {
     el.classList.add('reveal');

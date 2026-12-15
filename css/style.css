@@ -210,6 +210,13 @@ svg .grid{stroke:var(--line);stroke-width:1}
 /* Apparition au scroll (désactivée si l'utilisateur limite les animations) */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
+/* Courbes qui se tracent de gauche à droite quand leur section apparaît */
+.in .lines{animation:wipe 1.4s cubic-bezier(.45,0,.2,1) .25s backwards}
+.in .dots{animation:fadein .5s ease backwards}
+.in .endpt{animation:fadein .4s ease 1.5s backwards}
+svg.drawn .lines,svg.drawn .dots,svg.drawn .endpt{animation:none}
+@keyframes wipe{from{clip-path:inset(-30% 100% -30% 0)}to{clip-path:inset(-30% 0 -30% 0)}}
+@keyframes fadein{from{opacity:0}}
 
 /* Mentions légales */
 .linkbtn{font:inherit;color:var(--mute);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

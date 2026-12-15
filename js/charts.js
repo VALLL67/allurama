@@ -45,12 +45,14 @@ export function fitnessChart(svg, rows) {
       if (r.id.endsWith('-01')) s += `<text x="${x(i)}" y="${h - 6}" text-anchor="middle">${monthName(+r.id.slice(5, 7) - 1)}</text>`;
     });
     const ctlPts = rows.map((r, i) => [x(i), y(r.ctl)]);
+    s += '<g class="lines">';
     s += `<path d="${path(ctlPts)}L${x(rows.length - 1)},${y(lo - 2)}L${x(0)},${y(lo - 2)}Z" fill="#c6ff3d" fill-opacity=".10"/>`;
     s += `<path d="${path(rows.map((r, i) => [x(i), y(r.ctl - r.atl)]))}" fill="none" stroke="#eef3ee" stroke-width="1.5" stroke-dasharray="3 3"/>`;
     s += `<path d="${path(rows.map((r, i) => [x(i), y(r.atl)]))}" fill="none" stroke="#ff6a3d" stroke-width="2"/>`;
     s += `<path d="${path(ctlPts)}" fill="none" stroke="#c6ff3d" stroke-width="3"/>`;
+    s += '</g>';
     const last = ctlPts[ctlPts.length - 1];
-    s += `<circle cx="${last[0]}" cy="${last[1]}" r="5" fill="#c6ff3d"/>`;
+    s += `<circle class="endpt" cx="${last[0]}" cy="${last[1]}" r="5" fill="#c6ff3d"/>`;
     return s;
   });
 }
@@ -119,10 +121,10 @@ export function effChart(svg, pts) {
         if (x(p.t) - lastX > 44) { lastX = x(p.t); s += `<text x="${lastX}" y="${h - 6}">${monthName(lastM)}</text>`; }
       }
     }
-    s += pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.5" fill="#93a199" fill-opacity=".55"/>`).join('');
+    s += '<g class="dots">' + pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.5" fill="#93a199" fill-opacity=".55"/>`).join('') + '</g>';
     const k = 8;
     const roll = pts.map((p, i) => { const sl = pts.slice(Math.max(0, i - k + 1), i + 1); return [x(p.t), y(sl.reduce((a, b) => a + b.v, 0) / sl.length)]; });
-    s += `<path d="${path(roll)}" fill="none" stroke="#c6ff3d" stroke-width="3"/>`;
+    s += `<g class="lines"><path d="${path(roll)}" fill="none" stroke="#c6ff3d" stroke-width="3"/></g>`;
     return s;
   });
 }
