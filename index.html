@@ -79,10 +79,24 @@
         <h2 id="hero-title">Ta forme</h2>
         <p id="hero-trend" class="trend"></p>
         <div class="fit-figs">
-          <div><span class="lbl">Forme <small>CTL</small></span><b id="ctl" class="num c-acid"></b></div>
-          <div><span class="lbl">Fatigue <small>ATL</small></span><b id="atl" class="num c-orange"></b></div>
-          <div><span class="lbl">Fraîcheur <small>TSB</small></span><b id="tsb" class="num"></b></div>
+          <div><span class="lbl">Forme <small>CTL</small></span><b id="ctl" class="num c-acid"></b><span class="hint">≈ 6 semaines</span></div>
+          <div><span class="lbl">Fatigue <small>ATL</small></span><b id="atl" class="num c-orange"></b><span class="hint">≈ 7 jours</span></div>
+          <div><span class="lbl">Fraîcheur <small>TSB</small></span><b id="tsb" class="num"></b><span class="hint">forme − fatigue</span></div>
         </div>
+        <div class="gauge" id="tsb-gauge" hidden>
+          <div class="g-bar"><i class="g-tired"></i><i class="g-load"></i><i class="g-zone"></i><i class="g-fresh"></i></div>
+          <div class="g-mark" id="g-mark"><span id="g-val"></span></div>
+          <div class="g-lbls"><span>Épuisé</span><span>Tu encaisses</span><span>Dans la zone</span><span>Frais</span></div>
+        </div>
+        <details class="explain">
+          <summary>Comment lire ces chiffres ?</summary>
+          <div class="explain-grid">
+            <div><b class="c-acid">Forme</b><p>Ta charge d'entraînement moyenne sur environ 6 semaines. Elle monte lentement quand tu cours régulièrement : c'est ton niveau de fond.</p></div>
+            <div><b class="c-orange">Fatigue</b><p>La même moyenne, sur environ 7 jours. Elle bondit après chaque séance et redescend avec le repos.</p></div>
+            <div><b>Fraîcheur</b><p>Forme moins fatigue. Négative : tu es en train de charger. Positive : tu es reposé, idéal avant une course.</p></div>
+          </div>
+          <p class="explain-tip">Repère : entre −10 et +5, tu progresses sans t'épuiser. Si la fraîcheur passe souvent sous −20, lève le pied.</p>
+        </details>
       </div>
       <figure class="hero-chart">
         <svg id="fitness-chart" role="img" aria-label="Forme, fatigue et fraîcheur sur 4 mois"></svg>

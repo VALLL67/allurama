@@ -1,6 +1,6 @@
 // Service worker minimal : met en cache l'interface pour une ouverture rapide.
 // Les appels à Intervals.icu ne sont jamais mis en cache.
-const CACHE = 'allurama-v9';
+const CACHE = 'allurama-v10';
 const SHELL = ['./', 'index.html', 'mentions-legales.html', 'js/legal.js', 'css/style.css', 'css/fonts.css', 'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js', 'js/app.js', 'js/api.js', 'js/charts.js', 'js/demo.js', 'js/util.js', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', e => {

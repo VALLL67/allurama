@@ -9,7 +9,7 @@ import {
 const $ = id => document.getElementById(id);
 const show = (id, on = true) => $(id).toggleAttribute('hidden', !on);
 const KEY = 'allure.creds';
-const VERSION = '1.11'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
+const VERSION = '1.12'; // affichée en bas de page : permet de vérifier que le téléphone a la dernière version
 
 let source = null;   // client Intervals ou objet démo
 let isDemo = false;
@@ -130,6 +130,7 @@ function renderHero(well, today) {
   if (!rows.length) {
     $('hero-title').textContent = 'Pas encore de données de forme dans Intervals.';
     $('hero-trend').textContent = '';
+    show('tsb-gauge', false);
     ['ctl', 'atl', 'tsb'].forEach(id => { $(id).textContent = '—'; });
     fitnessChart($('fitness-chart'), []);
     return;
@@ -140,6 +141,13 @@ function renderHero(well, today) {
   $('ctl').textContent = Math.round(last.ctl);
   $('atl').textContent = Math.round(last.atl);
   $('tsb').textContent = (tsb > 0 ? '+' : '') + Math.round(tsb);
+  // Jauge de fraîcheur : de -40 (épuisé) à +25 (frais)
+  const lo = -40, hi = 25, v = Math.max(lo, Math.min(hi, tsb));
+  show('tsb-gauge');
+  $('g-val').textContent = (tsb > 0 ? '+' : '') + Math.round(tsb);
+  $('g-mark').style.left = `${((v - lo) / (hi - lo) * 100).toFixed(1)}%`;
+  const seg = tsb < -30 ? 0 : tsb < -10 ? 1 : tsb <= 5 ? 2 : 3;
+  [...document.querySelectorAll('.g-lbls span')].forEach((el, i) => el.classList.toggle('on', i === seg));
   const state = tsb > 5 ? ['Tu es <em>frais</em>', 'bon moment pour une séance clé ou une course.']
     : tsb >= -10 ? ['Tu es <em>dans la zone</em>', 'ta charge est bien dosée.']
     : tsb >= -30 ? ['Tu <em>encaisses</em>', 'la fatigue est là, la forme se construit.']
