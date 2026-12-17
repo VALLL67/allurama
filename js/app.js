@@ -124,6 +124,22 @@ function render(profile, acts, well, curves, today) {
     + (stravaOnly ? ` · ${stravaOnly} activité(s) importée(s) depuis Strava non lisibles via l'API` : '');
 }
 
+// Ordinateur : le graphique garde la hauteur du bloc de gauche *sans* l'explication dépliée,
+// pour qu'il ne bouge pas quand on ouvre « Comment lire ces chiffres ? ». Téléphone : rien ne change.
+{
+  const text = document.querySelector('.hero-text'), chart = document.querySelector('.hero-chart');
+  const explain = document.querySelector('.explain'), summary = explain.querySelector('summary');
+  const wide = matchMedia('(min-width: 901px)');
+  const sync = () => {
+    if (!wide.matches) { chart.style.height = ''; return; }
+    const extra = explain.open ? explain.offsetHeight - summary.offsetHeight : 0;
+    chart.style.height = `${text.offsetHeight - extra}px`;
+  };
+  const heroRO = new ResizeObserver(sync);
+  heroRO.observe(text);
+  wide.addEventListener('change', sync);
+}
+
 function renderHero(well, today) {
   const rows = well.filter(r => r.ctl != null && r.atl != null).slice(-120);
   $('hero-date').textContent = longDate(today);

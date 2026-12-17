@@ -113,6 +113,8 @@ label.check input{width:20px;height:20px;margin:0;accent-color:var(--acid)}
 .legend .k{display:inline-block;width:14px;height:4px;margin-right:-8px}
 .k.acid{background:var(--acid)}.k.orange{background:var(--orange)}.k.ink{background:var(--ink)}
 @media(max-width:900px){.hero{grid-template-columns:1fr}}
+/* Ordinateur : le graphique ne suit pas l'ouverture de « Comment lire ces chiffres ? » (hauteur fixée par app.js) */
+@media(min-width:901px){.hero{align-items:start}}
 @media(max-width:640px){
   .hero{padding-top:22px;gap:20px}
   #hero-title{font-size:clamp(26px,7.4vw,34px);line-height:1.1}
